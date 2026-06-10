@@ -4,6 +4,9 @@ import { api } from "../api/client";
 import GradeTable from "../components/GradeTable";
 import Notice from "../components/Notice";
 
+const STORAGE_KEY_SEMESTER = "teacherForm_lastSemester";
+const STORAGE_KEY_TEACHER = "teacherForm_lastTeacher";
+
 const initialForm = {
   studentNo: "",
   studentName: "",
@@ -18,7 +21,15 @@ const initialForm = {
 };
 
 export default function TeacherPage() {
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => {
+    const savedSemester = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY_SEMESTER) : null;
+    const savedTeacher = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY_TEACHER) : null;
+    return {
+      ...initialForm,
+      semester: savedSemester ?? initialForm.semester,
+      teacher: savedTeacher ?? initialForm.teacher,
+    };
+  });
   const [grades, setGrades] = useState([]);
   const [notice, setNotice] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -33,6 +44,11 @@ export default function TeacherPage() {
 
   const updateField = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
+    if (field === "semester") {
+      localStorage.setItem(STORAGE_KEY_SEMESTER, value);
+    } else if (field === "teacher") {
+      localStorage.setItem(STORAGE_KEY_TEACHER, value);
+    }
   };
 
   const submit = async (event) => {
